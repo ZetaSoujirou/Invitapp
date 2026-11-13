@@ -93,6 +93,43 @@ exports.actualizarEvent = async (req, res) => {
     }
 };
 
+// 🗑️ ELIMINAR CELEBRACIÓN (Versión Segura y Definitiva para QA)
+exports.eliminarEvent = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const usuarioDecodificado = req.usuario || req.user;
+
+        if (!usuarioDecodificado) {
+            return res.status(401).json({ mensaje: 'No autorizado. Token inválido.' });
+        }
+
+        const userId = usuarioDecodificado.id || usuarioDecodificado._id;
+        const userRol = usuarioDecodificado.rol; // Asumiendo que guardas el rol en el token
+
+        let eventoEliminado;
+
+        // Si es administrador, borra cualquier evento por ID directamente
+        if (userRol === 'administrador') {
+            eventoEliminado = await Event.findByIdAndDelete(id);
+        } else {
+            // Si es anfitrión, solo puede borrar el evento si le pertenece
+            eventoEliminado = await Event.findOneAndDelete({ _id: id, organizadorId: userId });
+        }
+
+        if (!eventoEliminado) {
+            console.log("❌ [Node] No se encontró el evento o no tienes permisos para eliminarlo.");
+            return res.status(404).json({ mensaje: 'No se encontró la celebración o no tienes autorización para eliminarla.' });
+        }
+
+        console.log(`✅ [Node] ¡Celebración ID: ${id} eliminada con éxito!`);
+        res.status(200).json({ mensaje: '¡Celebración eliminada correctamente! 🚀' });
+
+    } catch (error) {
+        console.error("❌ Error crítico en eliminarEvent:", error);
+        res.status(500).json({ mensaje: 'Error interno en el servidor al intentar eliminar la celebración.' });
+    }
+};
+
 // Obtener TODOS los baby showers registrados (Solo para Administradores)
 exports.obtenerTodosLosEvents = async (req, res) => {
     try {

@@ -28,8 +28,17 @@ router.post('/', verificarRol(['anfitrion', 'administrador']), eventController.c
 // RF-12, RF-13, RF-14: Ruta protegida para editar datos/estados
 router.put('/:id', verificarRol(['anfitrion', 'administrador']), eventController.actualizarEvent);
 
+// 🗑️ ELIMINAR EVENTO (Para que funcione el botón que tu colega pondrá en el Frontend)
+router.delete('/:id', verificarRol(['anfitrion', 'administrador']), eventController.eliminarEvent);
+
 // RF-11: RUTA PÚBLICA - Cualquier invitado con el link (slug) puede entrar
 router.get('/publico/:slug', eventController.obtenerPorSlug);
+
+// NUEVO: RUTA PÚBLICA para que el invitado confirme su asistencia (Genera el QR en el Front)
+router.post('/publico/:eventoId/registro', eventController.registroPublicoInvitado);
+
+// NUEVO: RUTA PÚBLICA para registrar el check-in del invitado (Valida el QR)
+router.post('/publico/:eventoId/checkin', eventController.registrarCheckIn);
 
 
 // --- GESTIÓN DE INVITADOS (RF-15 al RF-20) ---
@@ -70,14 +79,6 @@ router.use('/:eventoId/encuestas', encuestasRoutes);
 
 // Agrega esta línea para que Laravel pueda consultar invitados por ID
 router.get('/:id/invitados', verificarRol(['administrador']), eventController.obtenerInvitadosPorId);
+
+// 🚀 EXPORTACIÓN AL FINAL DE TODO (Muy importante)
 module.exports = router;
-
-// --------- ENVIAR A PATO SI FUNCIONA ------- //
-//  RF-11: RUTA PÚBLICA - Cualquier invitado con el link (slug) puede entrar
-router.get('/publico/:slug', eventController.obtenerPorSlug);
-
-// NUEVO: RUTA PÚBLICA para que el invitado confirme su asistencia (Genera el QR en el Front)
-router.post('/publico/:eventoId/registro', eventController.registroPublicoInvitado);
-
-// NUEVO: RUTA PÚBLICA para registrar el check-in del invitado (Valida el QR)
-router.post('/publico/:eventoId/checkin', eventController.registrarCheckIn);

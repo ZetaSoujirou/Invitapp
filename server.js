@@ -442,6 +442,7 @@ app.use((req, res, next) => {
 app.use('/api/usuarios', require('./routes/usuarios'));
 app.use('/api/regalos', require('./routes/regalos')); 
 app.use('/api/eventos', require('./routes/event.routes')); // Enrutador base general
+app.use('/api/events', require('./routes/event.routes'));
 app.use('/api/invitados', require('./routes/invitados'));
 app.use('/api/eventos/:eventoId/regalos', require('./routes/regalos'));
 
